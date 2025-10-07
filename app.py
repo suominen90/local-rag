@@ -1,4 +1,5 @@
 import os
+import logging
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -12,6 +13,8 @@ TEMP_FOLDER = os.getenv('TEMP_FOLDER', './_temp')
 os.makedirs(TEMP_FOLDER, exist_ok=True)
 
 app = Flask(__name__)
+
+logging.basicConfig(filename='app.log', level=logging.INFO)
 
 @app.route('/embed', methods=['POST'])
 def route_embed():
@@ -48,5 +51,5 @@ def route_delete():
     return jsonify({"message": "Collection deleted successfully"}), 200
 
 if __name__ == '__main__':
-    app.run(host="0.0.0.0", port=8080, debug=True)
+    app.run(host="0.0.0.0", port=8008, debug=True)
 
