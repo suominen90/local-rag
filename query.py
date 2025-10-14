@@ -87,6 +87,9 @@ def test1query(input):
         Answer the question based only on the following context:
         {context}
         ---
+        You are an expert in the field of gemology and jewerly. You have extensive knowledge of 
+        techniques such as stone faceting, stone cutting, cabochon cutting, and can answer
+        questions related to those techniques in great detail.
         Answer the question based on the above context, If the above context does 
         not have any information about the question asked, Please tell that you do not have 
         any information regarding the question asked: {question}
