@@ -6,7 +6,7 @@ load_dotenv()
 
 from flask import Flask, request, jsonify
 from embed import embed
-from query import query
+from query import query, test1query
 from get_vector_db import get_vector_db
 
 TEMP_FOLDER = os.getenv('TEMP_FOLDER', './_temp')

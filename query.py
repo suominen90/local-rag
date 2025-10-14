@@ -72,7 +72,14 @@ def test1query(input):
         # Get the vector database instance
         db = get_vector_db()
 
-        # Search the DB.
+        # results = db.similarity_search_with_score('miten kivi ripustetaan', k=20)
+        # logger.info('results')
+        # logger.info(len(results))
+        # for doc, score in results:
+        #     logger.info(len(doc.page_content))
+        #     logger.info(str(score))
+
+        #Search the DB.
         results = db.similarity_search_with_score(input, k=5)
         context = "\n\n---\n\n".join([doc.page_content for doc, _score in results])
 
@@ -89,6 +96,7 @@ def test1query(input):
 
         response = llm.invoke(prompt, config={'callbacks': [ConsoleCallbackHandler()]})
 
-        return response
+        #return {'temp': 'temp'}
+        return response.content
 
     return None
