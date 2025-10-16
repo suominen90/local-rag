@@ -1,5 +1,6 @@
 import os
 import logging
+from mistralai import Mistral
 from langchain_community.chat_models import ChatOllama
 from langchain.prompts import ChatPromptTemplate, PromptTemplate
 from langchain_core.output_parsers import StrOutputParser
@@ -9,6 +10,8 @@ from langchain.callbacks.tracers import ConsoleCallbackHandler
 from get_vector_db import get_vector_db
 
 LLM_MODEL = os.getenv('LLM_MODEL', 'mistral')
+
+api_key = os.getenv('MISTRAL_API_KEY')
 
 logger = logging.getLogger(__name__)
 
@@ -64,39 +67,59 @@ def query(input):
 
     return None
 
+def run_mistral(client, user_message, model="mistral-large-latest"):
+    messages = [
+        {
+            "role": "user", "content": user_message
+        }
+    ]
+    chat_response = client.chat.complete(
+        model=model,
+        messages=messages
+    )
+    return (chat_response.choices[0].message.content)
+
+
 # Alternative query
 def test1query(input):
     if input:
-        # Initialize the language model with the specified model name
-        llm = ChatOllama(model=LLM_MODEL)
+        client = Mistral(api_key=api_key)
+
         # Get the vector database instance
         db = get_vector_db()
-
-        # results = db.similarity_search_with_score('miten kivi ripustetaan', k=20)
-        # logger.info('results')
-        # logger.info(len(results))
-        # for doc, score in results:
-        #     logger.info(len(doc.page_content))
-        #     logger.info(str(score))
 
         #Search the DB.
         results = db.similarity_search_with_score(input, k=5)
         context = "\n\n---\n\n".join([doc.page_content for doc, _score in results])
 
-        PROMPT = """
-        Answer the question based only on the following context:
+        # PROMPT = """
+        # Answer the question based only on the following context:
+        # {context}
+        # ---
+        # Answer the question based on the above context, If the above context does 
+        # not have any information about the question asked, Please tell that you do not have 
+        # any information regarding the question asked: {question}
+        # """
+        PROMPT = f"""
+        Context information is below.
+        ---------------------
         {context}
-        ---
-        Answer the question based on the above context, If the above context does 
-        not have any information about the question asked, Please tell that you do not have 
-        any information regarding the question asked: {question}
+        ---------------------
+        Given the context information and not prior knowledge, answer the query.
+        Query: {input}
+        Answer:
         """
-        prompt_template = ChatPromptTemplate.from_template(PROMPT)
-        prompt = prompt_template.format(context=context, question=input)
 
-        response = llm.invoke(prompt, config={'callbacks': [ConsoleCallbackHandler()]})
+        response = run_mistral(client, PROMPT)
+
+
+
+        #prompt_template = ChatPromptTemplate.from_template(PROMPT)
+        #prompt = prompt_template.format(context=context, question=input)
+
+        #response = llm.invoke(prompt, config={'callbacks': [ConsoleCallbackHandler()]})
 
         #return {'temp': 'temp'}
-        return response.content
+        return response
 
     return None
