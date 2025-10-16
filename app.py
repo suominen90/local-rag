@@ -36,7 +36,7 @@ def route_embed():
 @app.route('/query', methods=['POST'])
 def route_query():
     data = request.get_json()
-    response = query(data.get('query'))
+    response = test1query(data.get('query'))
 
     if response:
         return jsonify({"message": response}), 200
