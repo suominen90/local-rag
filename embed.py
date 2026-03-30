@@ -6,6 +6,8 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from get_vector_db import get_vector_db
 
 TEMP_FOLDER = os.getenv('TEMP_FOLDER', './_temp')
+CHUNK_SIZE = os.getenv('CHUNK_SIZE', 7500)
+CHUNK_OVERLAP = os.getenv('CHUNK_OVERLAP', 100)
 
 # Function to check if the uploaded file is allowed (only PDF files)
 def allowed_file(filename):
