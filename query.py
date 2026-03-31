@@ -1,12 +1,16 @@
 import os
+import logging
 from langchain_community.chat_models import ChatOllama
 from langchain.prompts import ChatPromptTemplate, PromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
 from langchain.retrievers.multi_query import MultiQueryRetriever
+from langchain.callbacks.tracers import ConsoleCallbackHandler
 from get_vector_db import get_vector_db
 
 LLM_MODEL = os.getenv('LLM_MODEL', 'mistral')
+
+logger = logging.getLogger(__name__)
 
 # Function to get the prompt templates for generating alternative questions and answering based on context
 def get_prompt():
@@ -57,5 +61,45 @@ def query(input):
         response = chain.invoke(input)
         
         return response
+
+    return None
+
+# Alternative query
+def test1query(input):
+    if input:
+        # Initialize the language model with the specified model name
+        llm = ChatOllama(model=LLM_MODEL)
+        # Get the vector database instance
+        db = get_vector_db()
+
+        # results = db.similarity_search_with_score('miten kivi ripustetaan', k=20)
+        # logger.info('results')
+        # logger.info(len(results))
+        # for doc, score in results:
+        #     logger.info(len(doc.page_content))
+        #     logger.info(str(score))
+
+        #Search the DB.
+        results = db.similarity_search_with_score(input, k=5)
+        context = "\n\n---\n\n".join([doc.page_content for doc, _score in results])
+
+        PROMPT = """
+        Answer the question based only on the following context:
+        {context}
+        ---
+        You are an expert in the field of gemology and jewerly. You have extensive knowledge of 
+        techniques such as stone faceting, stone cutting, cabochon cutting, and can answer
+        questions related to those techniques in great detail.
+        Answer the question based on the above context, If the above context does 
+        not have any information about the question asked, Please tell that you do not have 
+        any information regarding the question asked: {question}
+        """
+        prompt_template = ChatPromptTemplate.from_template(PROMPT)
+        prompt = prompt_template.format(context=context, question=input)
+
+        response = llm.invoke(prompt, config={'callbacks': [ConsoleCallbackHandler()]})
+
+        #return {'temp': 'temp'}
+        return response.content
 
     return None
